@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="..\oqtane.framework\Oqtane.Server\Oqtane.Server.csproj" DefaultStartup="true">
+    <Build Solution="Debug|*" Project="false" />
+  </Project>
+  <Project Path="Client\GIBS.Module.DeepLink.Client.csproj" />
+  <Project Path="Server\GIBS.Module.DeepLink.Server.csproj" />
+  <Project Path="Shared\GIBS.Module.DeepLink.Shared.csproj" />
+  <Project Path="Package\GIBS.Module.DeepLink.Package.csproj" />
+</Solution>

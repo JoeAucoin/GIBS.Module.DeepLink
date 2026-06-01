@@ -1,0 +1,79 @@
+@using GIBS.Module.DeepLink.Services
+@using GIBS.Module.DeepLink.Models
+
+@namespace GIBS.Module.DeepLink
+@inherits ModuleBase
+@inject IDeepLinkService ClientDeepLinkService
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<Index> Localizer
+
+@if (_DeepLinks == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <ActionLink Action="Add" Security="SecurityAccessLevel.Edit" Text="Add DeepLink" ResourceKey="Add" />
+    <br />
+    <br />
+    @if (@_DeepLinks.Count != 0)
+    {
+        <Pager Items="@_DeepLinks">
+            <Header>
+                <th style="width: 1px;">&nbsp;</th>
+                <th style="width: 1px;">&nbsp;</th>
+                <th>@Localizer["Name"]</th>
+            </Header>
+            <Row>
+                <td><ActionLink Action="Edit" Parameters="@($"id=" + context.DeepLinkId.ToString())" ResourceKey="Edit"  /></td>
+                <td><ActionDialog Header="Delete DeepLink" Message="Are You Sure You Wish To Delete This DeepLink?" Action="Delete" Security="SecurityAccessLevel.Edit" Class="btn btn-danger" OnClick="@(async () => await Delete(context))" ResourceKey="Delete"  Id="@context.DeepLinkId.ToString()" /></td>
+                <td>@context.Name</td>
+            </Row>
+        </Pager>
+    }
+    else
+    {
+        <p>@Localizer["Message.DisplayNone"]</p>
+    }
+}
+
+@code {
+    public override string RenderMode => RenderModes.Static;
+
+    public override List<Resource> Resources => new List<Resource>()
+    {
+        new Stylesheet("_content/GIBS.Module.DeepLink/Module.css"),
+        new Script("_content/GIBS.Module.DeepLink/Module.js")
+    };
+
+    List<DeepLink> _DeepLinks;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _DeepLinks = await ClientDeepLinkService.GetDeepLinksAsync(ModuleState.ModuleId);
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Loading DeepLink {Error}", ex.Message);
+            AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
+        }
+    }
+
+    private async Task Delete(DeepLink DeepLink)
+    {
+        try
+        {
+            await ClientDeepLinkService.DeleteDeepLinkAsync(DeepLink.DeepLinkId, ModuleState.ModuleId);
+            await logger.LogInformation("DeepLink Deleted {DeepLink}", DeepLink);
+            _DeepLinks = await ClientDeepLinkService.GetDeepLinksAsync(ModuleState.ModuleId);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Deleting DeepLink {DeepLink} {Error}", DeepLink, ex.Message);
+            AddModuleMessage(Localizer["Message.DeleteError"], MessageType.Error);
+        }
+    }
+}
