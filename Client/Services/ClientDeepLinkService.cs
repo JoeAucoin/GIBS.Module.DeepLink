@@ -39,5 +39,11 @@ namespace GIBS.Module.DeepLink.Services
         {
             await DeleteAsync(CreateAuthorizationPolicyUrl($"{Apiurl}/{DeepLinkId}/{ModuleId}", EntityNames.Module, ModuleId));
         }
+
+        public async Task<string> TrackClickAsync(int DeepLinkId, int ModuleId)
+        {
+            await GetAsync($"{Apiurl}/click/{DeepLinkId}/{ModuleId}");
+            return string.Empty;
+        }
     }
 }

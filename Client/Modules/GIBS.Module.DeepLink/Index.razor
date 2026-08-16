@@ -13,7 +13,11 @@
 }
 else
 {
-    <ActionLink Action="Add" Security="SecurityAccessLevel.Edit" Text="Add DeepLink" ResourceKey="Add" />
+   <div class="text-end">
+    <ActionLink Action="Add" Security="SecurityAccessLevel.Edit" Text="Add DeepLink" IconName="plus" IconOnly="true" ResourceKey="Add" />
+        
+        <ActionLink Action="ManageCategory" Security="SecurityAccessLevel.Edit" Text="Category" ResourceKey="Category" />
+    </div>
     <br />
     <br />
     @if (@_DeepLinks.Count != 0)

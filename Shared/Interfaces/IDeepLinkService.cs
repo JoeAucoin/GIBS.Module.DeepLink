@@ -14,5 +14,7 @@ namespace GIBS.Module.DeepLink.Services
         Task<Models.DeepLink> UpdateDeepLinkAsync(Models.DeepLink DeepLink);
 
         Task DeleteDeepLinkAsync(int DeepLinkId, int ModuleId);
+
+        Task<string> TrackClickAsync(int DeepLinkId, int ModuleId);
     }
 }

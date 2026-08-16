@@ -22,6 +22,7 @@ namespace GIBS.Module.DeepLink.Startup
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddTransient<IDeepLinkService, ServerDeepLinkService>();
+            services.AddTransient<ICategoryService, ServerCategoryService>();
             services.AddDbContextFactory<DeepLinkContext>(opt => { }, ServiceLifetime.Transient);
         }
     }

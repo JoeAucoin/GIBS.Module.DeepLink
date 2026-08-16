@@ -97,5 +97,10 @@ namespace GIBS.Module.DeepLink.Services
             }
             return Task.CompletedTask;
         }
+
+        public Task<string> TrackClickAsync(int DeepLinkId, int ModuleId)
+        {
+            return Task.FromResult(_DeepLinkRepository.TrackClick(DeepLinkId, ModuleId));
+        }
     }
 }

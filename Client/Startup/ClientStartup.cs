@@ -13,6 +13,11 @@ namespace GIBS.Module.DeepLink.Startup
             {
                 services.AddScoped<IDeepLinkService, ClientDeepLinkService>();
             }
+
+            if (!services.Any(s => s.ServiceType == typeof(ICategoryService)))
+            {
+                services.AddScoped<ICategoryService, ClientCategoryService>();
+            }
         }
     }
 }

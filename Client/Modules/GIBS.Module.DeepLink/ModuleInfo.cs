@@ -7,7 +7,7 @@ namespace GIBS.Module.DeepLink
     {
         public ModuleDefinition ModuleDefinition => new ModuleDefinition
         {
-            Name = "DeepLink",
+            Name = "DeepLink Links",
             Description = "SEO DeepLink Module for Oqtane",
             Version = "1.0.0",
             ServerManagerType = "GIBS.Module.DeepLink.Manager.DeepLinkManager, GIBS.Module.DeepLink.Server.Oqtane",

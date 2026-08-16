@@ -7,6 +7,7 @@ using Oqtane.Enums;
 using Oqtane.Infrastructure;
 using GIBS.Module.DeepLink.Services;
 using Oqtane.Controllers;
+using System;
 using System.Net;
 using System.Threading.Tasks;
 
@@ -92,6 +93,37 @@ namespace GIBS.Module.DeepLink.Controllers
                 DeepLink = null;
             }
             return DeepLink;
+        }
+
+        [HttpGet("track/{id}/{moduleid}")]
+        [AllowAnonymous]
+        public async Task<IActionResult> Track(int id, int moduleid)
+        {
+            var url = await _DeepLinkService.TrackClickAsync(id, moduleid);
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                return NotFound();
+            }
+
+            if (Uri.TryCreate(url, UriKind.Absolute, out var absoluteUri) &&
+                (absoluteUri.Scheme == Uri.UriSchemeHttp || absoluteUri.Scheme == Uri.UriSchemeHttps))
+            {
+                return Redirect(url);
+            }
+
+            return Redirect($"/{url.TrimStart('/')}");
+        }
+
+        [HttpPost("click/{id}/{moduleid}")]
+        [HttpGet("click/{id}/{moduleid}")]
+        [HttpPost("click")]
+        [HttpGet("click")]
+        [AllowAnonymous]
+        [IgnoreAntiforgeryToken]
+        public async Task<IActionResult> Click(int id, int moduleid)
+        {
+            var url = await _DeepLinkService.TrackClickAsync(id, moduleid);
+            return string.IsNullOrWhiteSpace(url) ? NotFound() : NoContent();
         }
 
         // DELETE api/<controller>/5

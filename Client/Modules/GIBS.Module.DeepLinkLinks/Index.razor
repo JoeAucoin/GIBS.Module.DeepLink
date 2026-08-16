@@ -1,0 +1,123 @@
+﻿@using GIBS.Module.DeepLink.Services
+@using GIBS.Module.DeepLink.Models
+
+@namespace GIBS.Module.DeepLink.DeepLinkLinks
+@inherits ModuleBase
+@inject IDeepLinkService ClientDeepLinkService
+@inject NavigationManager NavigationManager
+@inject IStringLocalizer<Index> Localizer
+@inject ISettingService SettingService
+
+@if (!string.IsNullOrWhiteSpace(_customTitle))
+{
+    <h2>@_customTitle</h2>
+}
+    @if (_DeepLinks == null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else
+    {
+        @if (_DeepLinks.Count != 0)
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                @foreach (var link in _DeepLinks)
+                {
+                    <div class="col">
+                        <div class="card h-100 shadow-sm">
+                            
+                            <div class="card-body">
+                                <h5 class="card-title mb-1">
+                                    <a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                                </h5>
+                                <small class="text-muted">@link.Description</small>
+                                @if (IsAuthorizedPermission(PermissionNames.Edit))
+                                {
+                                    <div class="text-end"><span class="badge bg-secondary">@link.ClickCount</span></div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p>@Localizer["Message.DisplayNone"]</p>
+        }
+    }
+
+
+@code {
+
+      public override string RenderMode => RenderModes.Static;
+
+    public override List<Resource> Resources => new List<Resource>()
+    {
+        new Stylesheet("_content/GIBS.Module.DeepLink/Module.css"),
+        new Script("_content/GIBS.Module.DeepLink/Module.js?v=9")
+    };
+
+    List<DeepLink> _DeepLinks;
+    private int? _moduleIdOfDeepLink;
+    private int _moduleIdToLoad;
+    private bool _randomizeLinks = false;
+    private int? _categoryId = 0;
+    private string _customTitle;
+    private int _maxRecords = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var currentModuleId = ModuleState.ModuleId;
+            var settings = await SettingService.GetModuleSettingsAsync(currentModuleId);
+            _customTitle = SettingService.GetSetting(settings, "CustomTitle", "");
+            if (int.TryParse(SettingService.GetSetting(settings, "DeepLinkModuleId", currentModuleId.ToString()), out var moduleId))
+            {
+                _moduleIdOfDeepLink = moduleId;
+            }
+            if (bool.TryParse(SettingService.GetSetting(settings, "RandomizeLinks", "false"), out var randomize))
+            {
+                _randomizeLinks = randomize;
+            }
+            if(int.TryParse(SettingService.GetSetting(settings, "CategoryId", ""), out var categoryId))
+            {
+                _categoryId = categoryId;
+            }
+            if(int.TryParse(SettingService.GetSetting(settings, "MaxRecords", "0"), out var maxRecords))
+            {
+                _maxRecords = maxRecords;
+            }
+
+            _moduleIdToLoad = _moduleIdOfDeepLink ?? currentModuleId;
+            _DeepLinks = await ClientDeepLinkService.GetDeepLinksAsync(_moduleIdToLoad);
+
+            if (_categoryId.HasValue && _categoryId.Value > 0)
+            {
+                _DeepLinks = _DeepLinks.Where(link => link.CategoryId == _categoryId.Value).ToList();
+            }
+
+            if (_randomizeLinks)
+            {
+                _DeepLinks = _DeepLinks.OrderBy(_ => Random.Shared.Next()).ToList();
+            }
+
+            if (_maxRecords > 0)
+            {
+                _DeepLinks = _DeepLinks.Take(_maxRecords).ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            await logger.LogError(ex, "Error Loading DeepLink {Error}", ex.Message);
+            AddModuleMessage(Localizer["Message.LoadError"], MessageType.Error);
+        }
+    }
+
+    private string GetClickUrl(DeepLink link)
+    {
+        return new Uri(new Uri(NavigationManager.BaseUri), $"api/DeepLink/click?id={link.DeepLinkId}&moduleid={_moduleIdToLoad}").ToString();
+    }
+
+    }

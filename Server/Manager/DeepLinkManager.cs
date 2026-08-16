@@ -71,7 +71,7 @@ namespace GIBS.Module.DeepLink.Manager
                {
                    searchContentList.Add(new SearchContent
                    {
-                       EntityName = "GIBSDeepLink",
+                       EntityName = "GIBS_DeepLink",
                        EntityId = DeepLink.DeepLinkId.ToString(),
                        Title = DeepLink.Name,
                        Body = DeepLink.Name,

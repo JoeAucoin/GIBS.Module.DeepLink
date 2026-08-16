@@ -17,6 +17,9 @@ namespace GIBS.Module.DeepLink.Migrations
 
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            var categoryEntityBuilder = new CategoryEntityBuilder(migrationBuilder, ActiveDatabase);
+            categoryEntityBuilder.Create();
+
             var entityBuilder = new DeepLinkEntityBuilder(migrationBuilder, ActiveDatabase);
             entityBuilder.Create();
         }
@@ -25,6 +28,9 @@ namespace GIBS.Module.DeepLink.Migrations
         {
             var entityBuilder = new DeepLinkEntityBuilder(migrationBuilder, ActiveDatabase);
             entityBuilder.Drop();
+
+            var categoryEntityBuilder = new CategoryEntityBuilder(migrationBuilder, ActiveDatabase);
+            categoryEntityBuilder.Drop();
         }
     }
 }
