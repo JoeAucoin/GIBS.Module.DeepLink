@@ -6,40 +6,136 @@
 @inject IDeepLinkService ClientDeepLinkService
 @inject NavigationManager NavigationManager
 @inject IStringLocalizer<Index> Localizer
+@inject ISettingService SettingService
 
-@if (_DeepLinks == null)
+@if (!string.IsNullOrWhiteSpace(_customTitle))
 {
-    <p><em>Loading...</em></p>
+    <h2>@_customTitle</h2>
 }
-else
-{
+
    <div class="text-end">
     <ActionLink Action="Add" Security="SecurityAccessLevel.Edit" Text="Add DeepLink" IconName="plus" IconOnly="true" ResourceKey="Add" />
         
         <ActionLink Action="ManageCategory" Security="SecurityAccessLevel.Edit" Text="Category" ResourceKey="Category" />
     </div>
-    <br />
-    <br />
-    @if (@_DeepLinks.Count != 0)
+
+    @if (_DeepLinks == null)
     {
-        <Pager Items="@_DeepLinks">
-            <Header>
-                <th style="width: 1px;">&nbsp;</th>
-                <th style="width: 1px;">&nbsp;</th>
-                <th>@Localizer["Name"]</th>
-            </Header>
-            <Row>
-                <td><ActionLink Action="Edit" Parameters="@($"id=" + context.DeepLinkId.ToString())" ResourceKey="Edit"  /></td>
-                <td><ActionDialog Header="Delete DeepLink" Message="Are You Sure You Wish To Delete This DeepLink?" Action="Delete" Security="SecurityAccessLevel.Edit" Class="btn btn-danger" OnClick="@(async () => await Delete(context))" ResourceKey="Delete"  Id="@context.DeepLinkId.ToString()" /></td>
-                <td>@context.Name</td>
-            </Row>
-        </Pager>
+        <p><em>Loading...</em></p>
     }
     else
     {
-        <p>@Localizer["Message.DisplayNone"]</p>
+        @if (_DeepLinks.Count != 0)
+        {
+            if (_layOut == "Accordion")
+            {
+                var groupedLinks = _DeepLinks
+                    .GroupBy(link => string.IsNullOrWhiteSpace(link.CategoryName) ? "Uncategorized" : link.CategoryName)
+                    .OrderBy(group => group.Key)
+                    .ToList();
+
+                <div class="accordion" id="deepLinkAccordion">
+                    @for (var i = 0; i < groupedLinks.Count; i++)
+                    {
+                        var group = groupedLinks[i];
+                        var headingId = $"deeplink-heading-{i}";
+                        var collapseId = $"deeplink-collapse-{i}";
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="@headingId">
+                                <button class="accordion-button @(i == 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="@collapseId">
+                                    @group.Key
+                                </button>
+                            </h2>
+                            <div id="@collapseId" class="accordion-collapse collapse @(i == 0 ? "show" : "")" aria-labelledby="@headingId" data-bs-parent="#deepLinkAccordion">
+                                <div class="accordion-body">
+                                    @foreach (var link in group)
+                                    {
+                                        <div class="mb-3">
+                                            <h3><a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a></h3>
+                                            @if (!string.IsNullOrWhiteSpace(link.Description))
+                                            {
+                                                <div><small class="text-muted">@link.Description</small></div>
+                                            }
+                                            @if (IsAuthorizedPermission(PermissionNames.Edit))
+                                            {
+                                                <div class="text-end"><span class="badge bg-secondary">@link.ClickCount</span></div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else if (_layOut == "PipeSeparator")
+            {
+                <div class="text-center">
+                    @for (var i = 0; i < _DeepLinks.Count; i++)
+                    {
+                        var link = _DeepLinks[i];
+                        <a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                        @if (i < _DeepLinks.Count - 1)
+                        {
+                            <span> | </span>
+                        }
+                    }
+                </div>
+            }
+            else if (_layOut == "BulletedList")
+            {
+                <ul class="mb-0">
+                    @foreach (var link in _DeepLinks)
+                    {
+                        <li class="mb-2">
+                            <h3><a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a></h3>
+                            @if (!string.IsNullOrWhiteSpace(link.Description))
+                            {
+                                <div><small class="text-muted">@link.Description</small></div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            else if (_layOut == "Chips")
+            {
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    @foreach (var link in _DeepLinks)
+                    {
+                        <a class="badge rounded-pill text-bg-light text-decoration-none fs-6 module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                    @foreach (var link in _DeepLinks)
+                    {
+                        <div class="col">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-1">
+                                        <a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                                    </h5>
+                                    <small class="text-muted">@link.Description</small>
+                                    @if (IsAuthorizedPermission(PermissionNames.Edit))
+                                    {
+                                        <div class="text-end"><span class="badge bg-secondary">@link.ClickCount</span></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <p>@Localizer["Message.DisplayNone"]</p>
+        }
     }
-}
+
 
 @code {
     public override string RenderMode => RenderModes.Static;
@@ -51,12 +147,60 @@ else
     };
 
     List<DeepLink> _DeepLinks;
+    private int? _moduleIdOfDeepLink;
+    
+    private bool _randomizeLinks = false;
+    private int? _categoryId = 0;
+    private string _customTitle;
+    private int _maxRecords = 0;
+    private string _layOut = "Card";
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            
+            var settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
+            
+            _customTitle = SettingService.GetSetting(settings, "CustomTitle", "");
+            _layOut = SettingService.GetSetting(settings, "LayOut", "Card");
+            if (_layOut != "Card" && _layOut != "PipeSeparator" && _layOut != "Accordion" && _layOut != "BulletedList" && _layOut != "Chips")
+            {
+                _layOut = "Card";
+            }
+
+
+            if (bool.TryParse(SettingService.GetSetting(settings, "RandomizeLinks", "false"), out var randomize))
+            {
+                _randomizeLinks = randomize;
+            }
+            if(int.TryParse(SettingService.GetSetting(settings, "CategoryId", ""), out var categoryId))
+            {
+                _categoryId = categoryId;
+            }
+            if(int.TryParse(SettingService.GetSetting(settings, "MaxRecords", "0"), out var maxRecords))
+            {
+                _maxRecords = maxRecords;
+            }
+
+
+            
             _DeepLinks = await ClientDeepLinkService.GetDeepLinksAsync(ModuleState.ModuleId);
+
+            if (_categoryId.HasValue && _categoryId.Value > 0)
+            {
+                _DeepLinks = _DeepLinks.Where(link => link.CategoryId == _categoryId.Value).ToList();
+            }
+
+            if (_randomizeLinks)
+            {
+                _DeepLinks = _DeepLinks.OrderBy(_ => Random.Shared.Next()).ToList();
+            }
+
+            if (_maxRecords > 0)
+            {
+                _DeepLinks = _DeepLinks.Take(_maxRecords).ToList();
+            }
         }
         catch (Exception ex)
         {
@@ -65,19 +209,10 @@ else
         }
     }
 
-    private async Task Delete(DeepLink DeepLink)
+    private string GetClickUrl(DeepLink link)
     {
-        try
-        {
-            await ClientDeepLinkService.DeleteDeepLinkAsync(DeepLink.DeepLinkId, ModuleState.ModuleId);
-            await logger.LogInformation("DeepLink Deleted {DeepLink}", DeepLink);
-            _DeepLinks = await ClientDeepLinkService.GetDeepLinksAsync(ModuleState.ModuleId);
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            await logger.LogError(ex, "Error Deleting DeepLink {DeepLink} {Error}", DeepLink, ex.Message);
-            AddModuleMessage(Localizer["Message.DeleteError"], MessageType.Error);
-        }
+        return new Uri(new Uri(NavigationManager.BaseUri), $"api/DeepLink/click?id={link.DeepLinkId}&moduleid={ModuleState.ModuleId}").ToString();
     }
+
+
 }

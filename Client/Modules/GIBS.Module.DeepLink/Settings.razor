@@ -1,30 +1,125 @@
+@using GIBS.Module.DeepLink.Models
+@using GIBS.Module.DeepLink.Services
+
 @namespace GIBS.Module.DeepLink
 @inherits ModuleBase
 @implements Oqtane.Interfaces.ISettingsControl
+@inject Oqtane.Services.IModuleService ModuleService
+@inject Oqtane.Services.IModuleDefinitionService ModuleDefinitionService
+@inject Oqtane.Shared.SiteState SiteState
+@inject ICategoryService ClientCategoryService
 @inject ISettingService SettingService
 @inject IStringLocalizer<Settings> Localizer
+@inject IModuleService ModuleService
+@inject IPageService PageService
+@inject IPageModuleService PageModuleService
 
 <div class="container">
     <div class="row mb-1 align-items-center">
-        <Label Class="col-sm-3" For="value" HelpText="Enter a value" ResourceKey="SettingName" ResourceType="@resourceType">Name: </Label>
-            <div class="col-sm-9">
-                <input id="value" type="text" class="form-control" @bind="@_value" />
-            </div>
+        <Label Class="col-sm-3" For="customTitle" HelpText="Enter a custom title" ResourceKey="SettingName" ResourceType="@resourceType">Custom Title: </Label>
+        <div class="col-sm-9">
+            <input id="customTitle" type="text" class="form-control" @bind="@_customTitle" />
+        </div>
+    </div>
+
+
+
+    <div class="row mb-1 align-items-center">
+        <Label Class="col-sm-3" For="categoryId" HelpText="Select a category from the selected DeepLink module" ResourceKey="CategoryId">Category: </Label>
+        <div class="col-sm-9">
+            <select id="categoryId" class="form-select" @bind="@_categoryId" disabled="@(!_moduleIdOfDeepLink.HasValue)">
+                <option value="">-- select a category --</option>
+                <option value="0">ALL CATEGORIES</option>
+                @foreach (var category in _categories)
+                {
+                    <option value="@category.CategoryId">@category.Name</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="row mb-1 align-items-center">
+        <Label Class="col-sm-3" For="randomizeLinks" HelpText="Randomize the order of links" ResourceKey="RandomizeLinks">Randomize Links: </Label>
+        <div class="col-sm-9">
+            <input id="randomizeLinks" type="checkbox" class="form-check-input" @bind="@_randomizeLinks" />
+        </div>
+    </div>
+
+    <div class="row mb-1 align-items-center">
+        <Label Class="col-sm-3" For="maxRecords" HelpText="Maximum number of links to display (0 = all)" ResourceKey="MaxRecords">Max Records: </Label>
+        <div class="col-sm-9">
+            <input id="maxRecords" type="number" min="0" class="form-control" @bind="@_maxRecords" />
+        </div>
+    </div>
+
+    <div class="row mb-1 align-items-center">
+        <Label Class="col-sm-3" For="layout" HelpText="Choose how links are displayed" ResourceKey="LayOut">LayOut: </Label>
+        <div class="col-sm-9">
+            <select id="layout" class="form-select" @bind="@_layOut">
+                <option value="Card">Card</option>
+                <option value="PipeSeparator">Pipe Separator</option>
+                <option value="Accordion">Accordion</option>
+                <option value="BulletedList">Bulleted List</option>
+                <option value="Chips">Chip/Pill</option>
+            </select>
+        </div>
     </div>
 </div>
 
 @code {
-    private string resourceType = "GIBS.Module.DeepLink.Settings, GIBS.Module.DeepLink.Client.Oqtane"; // for localization
+    private string resourceType = "GIBS.Module.DeepLink.Settings, GIBS.Module.DeepLink.Client.Oqtane";
     public override string Title => "DeepLink Settings";
 
-    string _value;
+    private string _customTitle;
+    private int? _moduleIdOfDeepLink;
+    private int? _categoryId;
+    private bool _randomizeLinks;
+    private int _maxRecords;
+    private string _layOut = "Card";
+
+    private List<Oqtane.Models.Module> _deepLinkModules = new();
+    private List<Category> _categories = new();
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
+            await LoadCategoriesAsync();
+
             Dictionary<string, string> settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
-            _value = SettingService.GetSetting(settings, "SettingName", "");
+            _customTitle = SettingService.GetSetting(settings, "CustomTitle", "");
+
+            var deepLinkModuleId = SettingService.GetSetting(settings, "DeepLinkModuleId", "");
+            if (int.TryParse(deepLinkModuleId, out var parsedModuleId))
+            {
+                _moduleIdOfDeepLink = parsedModuleId;
+            }
+
+            var categoryId = SettingService.GetSetting(settings, "CategoryId", "");
+            if (int.TryParse(categoryId, out var parsedCategoryId))
+            {
+                _categoryId = parsedCategoryId;
+            }
+
+            var randomizeLinks = SettingService.GetSetting(settings, "RandomizeLinks", "false");
+            if (bool.TryParse(randomizeLinks, out var parsedRandomizeLinks))
+            {
+                _randomizeLinks = parsedRandomizeLinks;
+            }
+
+            var maxRecords = SettingService.GetSetting(settings, "MaxRecords", "0");
+            if (int.TryParse(maxRecords, out var parsedMaxRecords) && parsedMaxRecords >= 0)
+            {
+                _maxRecords = parsedMaxRecords;
+            }
+
+            _layOut = SettingService.GetSetting(settings, "LayOut", "Card");
+            if (_layOut != "Card" && _layOut != "PipeSeparator" && _layOut != "Accordion" && _layOut != "BulletedList" && _layOut != "Chips")
+            {
+                _layOut = "Card";
+            }
+
+            await LoadCategoriesAsync();
         }
         catch (Exception ex)
         {
@@ -37,12 +132,35 @@
         try
         {
             var settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
-            settings = SettingService.SetSetting(settings, "SettingName", _value);
+            settings = SettingService.SetSetting(settings, "CustomTitle", _customTitle);
+            settings = SettingService.SetSetting(settings, "DeepLinkModuleId", _moduleIdOfDeepLink?.ToString() ?? string.Empty);
+            settings = SettingService.SetSetting(settings, "CategoryId", _categoryId?.ToString() ?? string.Empty);
+            settings = SettingService.SetSetting(settings, "RandomizeLinks", _randomizeLinks.ToString());
+            settings = SettingService.SetSetting(settings, "MaxRecords", _maxRecords.ToString());
+            settings = SettingService.SetSetting(settings, "LayOut", _layOut);
             await SettingService.UpdateModuleSettingsAsync(settings, ModuleState.ModuleId);
         }
         catch (Exception ex)
         {
             AddModuleMessage(ex.Message, MessageType.Error);
         }
+    }
+
+
+
+    private async Task LoadCategoriesAsync()
+    {
+        _categories = new List<Category>();
+        if (_moduleIdOfDeepLink.HasValue)
+        {
+            _categories = await ClientCategoryService.GetCategoriesAsync(ModuleState.ModuleId);
+        }
+    }
+
+    private static string GetModuleDisplayText(Module module)
+    {
+        var title = string.IsNullOrWhiteSpace(module.Title) ? module.ModuleDefinitionName : module.Title;
+        
+        return $"{module.ModuleId} - {title}";
     }
 }

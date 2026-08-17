@@ -62,6 +62,19 @@
             <input id="maxRecords" type="number" min="0" class="form-control" @bind="@_maxRecords" />
         </div>
     </div>
+
+    <div class="row mb-1 align-items-center">
+        <Label Class="col-sm-3" For="layout" HelpText="Choose how links are displayed" ResourceKey="LayOut">LayOut: </Label>
+        <div class="col-sm-9">
+            <select id="layout" class="form-select" @bind="@_layOut">
+                <option value="Card">Card</option>
+                <option value="PipeSeparator">Pipe Separator</option>
+                <option value="Accordion">Accordion</option>
+                <option value="BulletedList">Bulleted List</option>
+                <option value="Chips">Chip/Pill</option>
+            </select>
+        </div>
+    </div>
 </div>
 
 @code {
@@ -73,6 +86,7 @@
     private int? _categoryId;
     private bool _randomizeLinks;
     private int _maxRecords;
+    private string _layOut = "Card";
 
     private List<Oqtane.Models.Module> _deepLinkModules = new();
     private List<Category> _categories = new();
@@ -116,6 +130,12 @@
                 _maxRecords = parsedMaxRecords;
             }
 
+            _layOut = SettingService.GetSetting(settings, "LayOut", "Card");
+            if (_layOut != "Card" && _layOut != "PipeSeparator" && _layOut != "Accordion" && _layOut != "BulletedList" && _layOut != "Chips")
+            {
+                _layOut = "Card";
+            }
+
             await LoadCategoriesAsync();
         }
         catch (Exception ex)
@@ -134,6 +154,7 @@
             settings = SettingService.SetSetting(settings, "CategoryId", _categoryId?.ToString() ?? string.Empty);
             settings = SettingService.SetSetting(settings, "RandomizeLinks", _randomizeLinks.ToString());
             settings = SettingService.SetSetting(settings, "MaxRecords", _maxRecords.ToString());
+            settings = SettingService.SetSetting(settings, "LayOut", _layOut);
             await SettingService.UpdateModuleSettingsAsync(settings, ModuleState.ModuleId);
         }
         catch (Exception ex)

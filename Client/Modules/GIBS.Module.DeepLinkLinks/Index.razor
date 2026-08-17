@@ -20,26 +20,108 @@
     {
         @if (_DeepLinks.Count != 0)
         {
-            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
-                @foreach (var link in _DeepLinks)
-                {
-                    <div class="col">
-                        <div class="card h-100 shadow-sm">
-                            
-                            <div class="card-body">
-                                <h5 class="card-title mb-1">
-                                    <a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
-                                </h5>
-                                <small class="text-muted">@link.Description</small>
-                                @if (IsAuthorizedPermission(PermissionNames.Edit))
-                                {
-                                    <div class="text-end"><span class="badge bg-secondary">@link.ClickCount</span></div>
-                                }
+            if (_layOut == "Accordion")
+            {
+                var groupedLinks = _DeepLinks
+                    .GroupBy(link => string.IsNullOrWhiteSpace(link.CategoryName) ? "Uncategorized" : link.CategoryName)
+                    .OrderBy(group => group.Key)
+                    .ToList();
+
+                <div class="accordion" id="deepLinkAccordion">
+                    @for (var i = 0; i < groupedLinks.Count; i++)
+                    {
+                        var group = groupedLinks[i];
+                        var headingId = $"deeplink-heading-{i}";
+                        var collapseId = $"deeplink-collapse-{i}";
+
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="@headingId">
+                                <button class="accordion-button @(i == 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="@collapseId">
+                                    @group.Key
+                                </button>
+                            </h2>
+                            <div id="@collapseId" class="accordion-collapse collapse @(i == 0 ? "show" : "")" aria-labelledby="@headingId" data-bs-parent="#deepLinkAccordion">
+                                <div class="accordion-body">
+                                    @foreach (var link in group)
+                                    {
+                                        <div class="mb-3">
+                                            <h3><a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a></h3>
+                                            @if (!string.IsNullOrWhiteSpace(link.Description))
+                                            {
+                                                <div><small class="text-muted">@link.Description</small></div>
+                                            }
+                                            @if (IsAuthorizedPermission(PermissionNames.Edit))
+                                            {
+                                                <div class="text-end"><span class="badge bg-secondary">@link.ClickCount</span></div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
                             </div>
                         </div>
-                    </div>
-                }
-            </div>
+                    }
+                </div>
+            }
+            else if (_layOut == "PipeSeparator")
+            {
+                <div class="text-center">
+                    @for (var i = 0; i < _DeepLinks.Count; i++)
+                    {
+                        var link = _DeepLinks[i];
+                        <a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                        @if (i < _DeepLinks.Count - 1)
+                        {
+                            <span> | </span>
+                        }
+                    }
+                </div>
+            }
+            else if (_layOut == "BulletedList")
+            {
+                <ul class="mb-0">
+                    @foreach (var link in _DeepLinks)
+                    {
+                        <li class="mb-2">
+                            <h3><a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a></h3>
+                            @if (!string.IsNullOrWhiteSpace(link.Description))
+                            {
+                                <div><small class="text-muted">@link.Description</small></div>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            else if (_layOut == "Chips")
+            {
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    @foreach (var link in _DeepLinks)
+                    {
+                        <a class="badge rounded-pill text-bg-light text-decoration-none fs-6 module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+                    @foreach (var link in _DeepLinks)
+                    {
+                        <div class="col">
+                            <div class="card h-100 shadow-sm">
+                                <div class="card-body">
+                                    <h5 class="card-title mb-1">
+                                        <a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                                    </h5>
+                                    <small class="text-muted">@link.Description</small>
+                                    @if (IsAuthorizedPermission(PermissionNames.Edit))
+                                    {
+                                        <div class="text-end"><span class="badge bg-secondary">@link.ClickCount</span></div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
         }
         else
         {
@@ -65,6 +147,7 @@
     private int? _categoryId = 0;
     private string _customTitle;
     private int _maxRecords = 0;
+    private string _layOut = "Card";
 
     protected override async Task OnInitializedAsync()
     {
@@ -72,7 +155,14 @@
         {
             var currentModuleId = ModuleState.ModuleId;
             var settings = await SettingService.GetModuleSettingsAsync(currentModuleId);
+            
             _customTitle = SettingService.GetSetting(settings, "CustomTitle", "");
+            _layOut = SettingService.GetSetting(settings, "LayOut", "Card");
+            if (_layOut != "Card" && _layOut != "PipeSeparator" && _layOut != "Accordion" && _layOut != "BulletedList" && _layOut != "Chips")
+            {
+                _layOut = "Card";
+            }
+
             if (int.TryParse(SettingService.GetSetting(settings, "DeepLinkModuleId", currentModuleId.ToString()), out var moduleId))
             {
                 _moduleIdOfDeepLink = moduleId;
@@ -89,6 +179,7 @@
             {
                 _maxRecords = maxRecords;
             }
+
 
             _moduleIdToLoad = _moduleIdOfDeepLink ?? currentModuleId;
             _DeepLinks = await ClientDeepLinkService.GetDeepLinksAsync(_moduleIdToLoad);

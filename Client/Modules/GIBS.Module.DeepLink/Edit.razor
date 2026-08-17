@@ -19,33 +19,6 @@ else
     <br />
     <br />
 
-    @if (_deepLinks.Count != 0)
-    {
-        <Pager Items="@_deepLinks">
-            <Header>
-                <th style="width: 1px;">&nbsp;</th>
-                <th style="width: 1px;">&nbsp;</th>
-                <th>Name</th>
-                <th>Category Id</th>
-                <th>Slug</th>
-                <th>Click Count</th>
-                <th>Active</th>
-            </Header>
-            <Row>
-                <td><ActionLink Action="Edit" Parameters="@($"id=" + context.DeepLinkId.ToString())" ResourceKey="Edit" /></td>
-                <td><ActionDialog Header="Delete DeepLink" Message="Are You Sure You Wish To Delete This DeepLink?" Action="Delete" Security="SecurityAccessLevel.Edit" Class="btn btn-danger" OnClick="@(async () => await Delete(context))" ResourceKey="Delete" Id="@context.DeepLinkId.ToString()" /></td>
-                <td>@context.Name</td>
-                <td>@context.CategoryId</td>
-                <td>@context.Slug</td>
-                <td>@context.ClickCount</td>
-                <td>@context.IsActive</td>
-            </Row>
-        </Pager>
-    }
-    else
-    {
-        <p>@Localizer["Message.DisplayNone"]</p>
-    }
 
     @if (_showForm)
     {
@@ -113,6 +86,35 @@ else
                 <AuditInfo CreatedBy="@_deepLink.CreatedBy" CreatedOn="@_deepLink.CreatedOn" ModifiedBy="@_deepLink.ModifiedBy" ModifiedOn="@_deepLink.ModifiedOn"></AuditInfo>
             }
         </form>
+    }
+
+    
+    @if (_deepLinks.Count != 0)
+    {
+        <Pager Items="@_deepLinks">
+            <Header>
+                <th style="width: 1px;">&nbsp;</th>
+                <th style="width: 1px;">&nbsp;</th>
+                <th>Name</th>
+                <th>Category Id</th>
+                <th>Slug</th>
+                <th>Click Count</th>
+                <th>Active</th>
+            </Header>
+            <Row>
+                <td><ActionLink Action="Edit" Parameters="@($"id=" + context.DeepLinkId.ToString())" ResourceKey="Edit" /></td>
+                <td><ActionDialog Header="Delete DeepLink" Message="Are You Sure You Wish To Delete This DeepLink?" Action="Delete" Security="SecurityAccessLevel.Edit" Class="btn btn-danger" OnClick="@(async () => await Delete(context))" ResourceKey="Delete" Id="@context.DeepLinkId.ToString()" /></td>
+                <td>@context.Name</td>
+                <td>@context.CategoryId</td>
+                <td>@context.Slug</td>
+                <td>@context.ClickCount</td>
+                <td>@context.IsActive</td>
+            </Row>
+        </Pager>
+    }
+    else
+    {
+        <p>@Localizer["Message.DisplayNone"]</p>
     }
 }
 
@@ -194,7 +196,10 @@ else
                     await logger.LogInformation("DeepLink Updated {DeepLink}", _deepLink);
                 }
 
-                NavigationManager.NavigateTo(NavigateUrl());
+               // NavigationManager.NavigateTo(NavigateUrl());
+              ClearForm();
+            _deepLinks = await ClientDeepLinkService.GetDeepLinksAsync(ModuleState.ModuleId);
+
             }
             else
             {
@@ -206,6 +211,24 @@ else
             await logger.LogError(ex, "Error Saving DeepLink {Error}", ex.Message);
             AddModuleMessage(Localizer["Message.SaveError"], MessageType.Error);
         }
+    }
+
+    private Task ClearForm()
+    {
+        _deepLink = new DeepLink
+        {
+            ModuleId = ModuleState.ModuleId,
+            CategoryId = 0,
+            Name = string.Empty,
+            Url = string.Empty,
+            Description = string.Empty,
+            Slug = string.Empty,
+            ClickCount = 0,
+            IsActive = true
+        };
+
+        validated = false;
+        return Task.CompletedTask;
     }
 
     private void OnDeepLinkNameInput(ChangeEventArgs e)

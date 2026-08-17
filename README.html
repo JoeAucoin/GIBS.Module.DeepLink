@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GIBS.Module.DeepLink</title>
+</head>
+<body>
+  <main class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10">
+        <h1 class="mb-3">GIBS.Module.DeepLink</h1>
+        <p class="lead">An Oqtane framework module for managing and displaying SEO-friendly deep links with categories, multiple display layouts, and built-in click tracking. It supports centralized link management with flexible presentation options for different page designs and use cases. Built-in analytics and modular configuration make it easy to optimize link visibility and performance across your site.</p>
+
+        <section class="mb-4">
+          <h2 class="h3 border-bottom pb-2">Features</h2>
+
+          <h3 class="h5 mt-4">Core modules</h3>
+          <ul>
+            <li><strong>DeepLink</strong> module for full link and category management.</li>
+            <li><strong>DeepLink Links</strong> module for displaying links from this or another DeepLink module instance.</li>
+          </ul>
+
+          <h3 class="h5 mt-4">Link management</h3>
+          <ul>
+            <li>Create, edit, and delete deep links.</li>
+            <li>Assign links to categories.</li>
+            <li>Active/inactive link status.</li>
+            <li>Optional description per link.</li>
+            <li>Automatic slug generation from link name.</li>
+            <li>Click count tracking per link.</li>
+            <li>Audit fields support (created/modified metadata).</li>
+          </ul>
+
+          <h3 class="h5 mt-4">Category management</h3>
+          <ul>
+            <li>Create, edit, and delete categories.</li>
+            <li>Parent/child category hierarchy.</li>
+            <li>Sort order and move up/down controls.</li>
+            <li>Active/inactive category status.</li>
+            <li>Automatic slug generation from category name.</li>
+          </ul>
+
+          <h3 class="h5 mt-4">Display layouts</h3>
+          <p>Each module instance can render links using:</p>
+          <ul>
+            <li><strong>Card</strong> (default)</li>
+            <li><strong>PipeSeparator</strong></li>
+            <li><strong>Accordion</strong></li>
+            <li><strong>BulletedList</strong></li>
+            <li><strong>Chips</strong></li>
+          </ul>
+
+          <h3 class="h5 mt-4">Display options</h3>
+          <ul>
+            <li>Custom title per instance.</li>
+            <li>Filter by category.</li>
+            <li>Randomize link order.</li>
+            <li>Limit max number of displayed records.</li>
+            <li>Accordion grouping by category name.</li>
+          </ul>
+
+          <h3 class="h5 mt-4">Cross-module display</h3>
+          <ul>
+            <li>DeepLink Links module can target another DeepLink module by module ID.</li>
+            <li>Reuse centralized link data across multiple pages/locations.</li>
+          </ul>
+
+          <h3 class="h5 mt-4">Click tracking</h3>
+          <ul>
+            <li>Client-side tracking script for module links.</li>
+            <li>Server endpoints increment click counts.</li>
+            <li>Supports redirect tracking and beacon-style click tracking.</li>
+          </ul>
+
+          <h3 class="h5 mt-4">Security and permissions</h3>
+          <ul>
+            <li>View secured by Oqtane module view permission.</li>
+            <li>Add/update/delete secured by Oqtane module edit permission.</li>
+            <li>Multi-tenant aware service/repository implementation.</li>
+          </ul>
+
+          <h3 class="h5 mt-4">Search, import/export, and install</h3>
+          <ul>
+            <li>Implements Oqtane install/uninstall migrations.</li>
+            <li>Implements portable import/export support.</li>
+            <li>Implements searchable content integration.</li>
+          </ul>
+        </section>
+
+        <section class="mb-4">
+          <h2 class="h3 border-bottom pb-2">API Endpoints</h2>
+
+          <h3 class="h5 mt-4">DeepLink</h3>
+          <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item"><code>GET api/DeepLink?moduleid={id}</code></li>
+            <li class="list-group-item"><code>GET api/DeepLink/{id}/{moduleid}</code></li>
+            <li class="list-group-item"><code>POST api/DeepLink</code></li>
+            <li class="list-group-item"><code>PUT api/DeepLink/{id}</code></li>
+            <li class="list-group-item"><code>DELETE api/DeepLink/{id}/{moduleid}</code></li>
+            <li class="list-group-item"><code>GET api/DeepLink/track/{id}/{moduleid}</code></li>
+            <li class="list-group-item"><code>GET api/DeepLink/click?id={id}&amp;moduleid={moduleid}</code></li>
+            <li class="list-group-item"><code>POST api/DeepLink/click/{id}/{moduleid}</code></li>
+          </ul>
+
+          <h3 class="h5 mt-4">Category</h3>
+          <ul class="list-group list-group-flush">
+            <li class="list-group-item"><code>GET api/Category?moduleid={id}</code></li>
+            <li class="list-group-item"><code>GET api/Category/{id}/{moduleid}</code></li>
+            <li class="list-group-item"><code>POST api/Category</code></li>
+            <li class="list-group-item"><code>PUT api/Category/{id}</code></li>
+            <li class="list-group-item"><code>DELETE api/Category/{id}/{moduleid}</code></li>
+          </ul>
+        </section>
+
+        <section class="mb-4">
+          <h2 class="h3 border-bottom pb-2">Solution structure</h2>
+          <ul>
+            <li><code>Client/</code> - Blazor UI, module controls, and client services.</li>
+            <li><code>Server/</code> - API controllers, services, repositories, migrations, static assets.</li>
+            <li><code>Shared/</code> - shared interfaces and models.</li>
+            <li><code>Package/</code> - packaging artifacts and scripts.</li>
+          </ul>
+        </section>
+
+        <section class="mb-4">
+          <h2 class="h3 border-bottom pb-2">Tech details</h2>
+          <ul>
+            <li>Target framework: <strong>.NET 10</strong></li>
+            <li>Language version: <strong>C# 14.0</strong></li>
+            <li>Built for the Oqtane modular architecture.</li>
+          </ul>
+        </section>
+
+        <section class="mb-4">
+          <h2 class="h3 border-bottom pb-2">Notes</h2>
+          <ul>
+            <li>The module uses Bootstrap-based markup for responsive rendering.</li>
+            <li><code>Server/wwwroot/Module.css</code> is available for additional custom styling.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
