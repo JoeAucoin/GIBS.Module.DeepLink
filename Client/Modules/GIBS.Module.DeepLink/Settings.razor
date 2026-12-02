@@ -27,7 +27,7 @@
     <div class="row mb-1 align-items-center">
         <Label Class="col-sm-3" For="categoryId" HelpText="Select a category from the selected DeepLink module" ResourceKey="CategoryId">Category: </Label>
         <div class="col-sm-9">
-            <select id="categoryId" class="form-select" @bind="@_categoryId" disabled="@(!_moduleIdOfDeepLink.HasValue)">
+            <select id="categoryId" class="form-select" @bind="@_categoryId">
                 <option value="">-- select a category --</option>
                 <option value="0">ALL CATEGORIES</option>
                 @foreach (var category in _categories)
@@ -71,13 +71,11 @@
     public override string Title => "DeepLink Settings";
 
     private string _customTitle;
-    private int? _moduleIdOfDeepLink;
     private int? _categoryId;
     private bool _randomizeLinks;
     private int _maxRecords;
     private string _layOut = "Card";
 
-    private List<Oqtane.Models.Module> _deepLinkModules = new();
     private List<Category> _categories = new();
 
     protected override async Task OnInitializedAsync()
@@ -88,12 +86,6 @@
 
             Dictionary<string, string> settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
             _customTitle = SettingService.GetSetting(settings, "CustomTitle", "");
-
-            var deepLinkModuleId = SettingService.GetSetting(settings, "DeepLinkModuleId", "");
-            if (int.TryParse(deepLinkModuleId, out var parsedModuleId))
-            {
-                _moduleIdOfDeepLink = parsedModuleId;
-            }
 
             var categoryId = SettingService.GetSetting(settings, "CategoryId", "");
             if (int.TryParse(categoryId, out var parsedCategoryId))
@@ -119,7 +111,7 @@
                 _layOut = "Card";
             }
 
-            await LoadCategoriesAsync();
+         
         }
         catch (Exception ex)
         {
@@ -133,7 +125,6 @@
         {
             var settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
             settings = SettingService.SetSetting(settings, "CustomTitle", _customTitle);
-            settings = SettingService.SetSetting(settings, "DeepLinkModuleId", _moduleIdOfDeepLink?.ToString() ?? string.Empty);
             settings = SettingService.SetSetting(settings, "CategoryId", _categoryId?.ToString() ?? string.Empty);
             settings = SettingService.SetSetting(settings, "RandomizeLinks", _randomizeLinks.ToString());
             settings = SettingService.SetSetting(settings, "MaxRecords", _maxRecords.ToString());
@@ -150,17 +141,6 @@
 
     private async Task LoadCategoriesAsync()
     {
-        _categories = new List<Category>();
-        if (_moduleIdOfDeepLink.HasValue)
-        {
-            _categories = await ClientCategoryService.GetCategoriesAsync(ModuleState.ModuleId);
-        }
-    }
-
-    private static string GetModuleDisplayText(Module module)
-    {
-        var title = string.IsNullOrWhiteSpace(module.Title) ? module.ModuleDefinitionName : module.Title;
-        
-        return $"{module.ModuleId} - {title}";
+        _categories = await ClientCategoryService.GetCategoriesAsync(ModuleState.ModuleId);
     }
 }

@@ -36,7 +36,7 @@
 
                         <div class="accordion-item">
                             <h2 class="accordion-header" id="@headingId">
-                                <button class="accordion-button @(i == 0 ? "" : "collapsed")" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="@collapseId">
+                                <button class="accordion-button @(i == 0 ? "" : "collapsed") fw-bold fs-5" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId" aria-expanded="@(i == 0 ? "true" : "false")" aria-controls="@collapseId">
                                     @group.Key
                                 </button>
                             </h2>
@@ -45,14 +45,16 @@
                                     @foreach (var link in group)
                                     {
                                         <div class="mb-3">
-                                            <h3><a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a></h3>
+                                            <h3><a class="text-decoration-none module-tracked-link" href="@link.Url?details=@link.Slug&area=@link.CategorySlug" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a></h3>
                                             @if (!string.IsNullOrWhiteSpace(link.Description))
                                             {
-                                                <div><small class="text-muted">@link.Description</small></div>
+                                                <small class="text-muted">@link.Description</small> 
                                             }
                                             @if (IsAuthorizedPermission(PermissionNames.Edit))
                                             {
-                                                <div class="text-end"><span class="badge bg-secondary">@link.ClickCount</span></div>
+                                                <div class="text-end">
+                                                    <span class="badge bg-secondary">@link.ClickCount</span>
+                                                </div>
                                             }
                                         </div>
                                     }
@@ -68,7 +70,7 @@
                     @for (var i = 0; i < _DeepLinks.Count; i++)
                     {
                         var link = _DeepLinks[i];
-                        <a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                    <a class="text-decoration-none module-tracked-link" href="@link.Url?details=@link.Slug&area=@link.CategorySlug" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
                         @if (i < _DeepLinks.Count - 1)
                         {
                             <span> | </span>
@@ -82,7 +84,7 @@
                     @foreach (var link in _DeepLinks)
                     {
                         <li class="mb-2">
-                            <h3><a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a></h3>
+                        <h3><a class="text-decoration-none module-tracked-link" href="@link.Url?details=@link.Slug&area=@link.CategorySlug" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a></h3>
                             @if (!string.IsNullOrWhiteSpace(link.Description))
                             {
                                 <div><small class="text-muted">@link.Description</small></div>
@@ -96,7 +98,7 @@
                 <div class="d-flex flex-wrap gap-2 justify-content-center">
                     @foreach (var link in _DeepLinks)
                     {
-                        <a class="badge rounded-pill text-bg-light text-decoration-none fs-6 module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                    <a class="badge rounded-pill text-bg-light text-decoration-none fs-6 module-tracked-link" href="@link.Url?details=@link.Slug&area=@link.CategorySlug" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
                     }
                 </div>
             }
@@ -109,7 +111,7 @@
                             <div class="card h-100 shadow-sm">
                                 <div class="card-body">
                                     <h5 class="card-title mb-1">
-                                        <a class="text-decoration-none module-tracked-link" href="@link.Url" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
+                                    <a class="text-decoration-none module-tracked-link" href="@link.Url?details=@link.Slug&area=@link.CategorySlug" title="@link.Name" target="_blank" rel="noopener noreferrer" data-link-id="@link.DeepLinkId" data-track-url="@GetClickUrl(link)">@link.Name</a>
                                     </h5>
                                     <small class="text-muted">@link.Description</small>
                                     @if (IsAuthorizedPermission(PermissionNames.Edit))
