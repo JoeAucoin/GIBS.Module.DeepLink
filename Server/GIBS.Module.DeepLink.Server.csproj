@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
-    <Version>1.0.1</Version>
+    <Version>11.0.0</Version>
     <Product>GIBS.Module.DeepLink</Product>
     <Authors>GIBS</Authors>
     <Company>GIBS</Company>
@@ -21,6 +21,10 @@
 
   <ItemGroup>
     <Compile Remove="Services\DeepLinkService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="GIBS.Module.NavigationHelper.Server.csproj" />
   </ItemGroup>
 
   <ItemGroup>

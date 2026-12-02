@@ -9,9 +9,9 @@ namespace GIBS.Module.DeepLink
         {
             Name = "DeepLink",
             Description = "SEO DeepLink Module for Oqtane",
-            Version = "1.0.1",
+            Version = "11.0.0",
             ServerManagerType = "GIBS.Module.DeepLink.Manager.DeepLinkManager, GIBS.Module.DeepLink.Server.Oqtane",
-            ReleaseVersions = "1.0.0,1.0.1",
+            ReleaseVersions = "1.0.0,1.0.1,11.0.0",
             Dependencies = "GIBS.Module.DeepLink.Shared.Oqtane",
             PackageName = "GIBS.Module.DeepLink" 
         };
